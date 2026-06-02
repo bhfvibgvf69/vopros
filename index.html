@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Громкий вопрос | переверни карточку</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1a, #020408);
+            font-family: 'Segoe UI', 'Inter', 'Poppins', system-ui, sans-serif;
+            padding: 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-container {
+            max-width: 1000px;
+            width: 100%;
+            background: rgba(15, 25, 45, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(250, 204, 21, 0.4);
+            box-shadow: 0 25px 40px rgba(0,0,0,0.4);
+        }
+
+        /* ведущие */
+        .hosts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .host {
+            background: #0f172ad9;
+            border-radius: 60px;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-left: 3px solid #facc15;
+        }
+        .host-icon {
+            font-size: 1.8rem;
+        }
+        .host-info h4 {
+            color: #facc15;
+            font-size: 0.85rem;
+        }
+        .host-info p {
+            font-size: 0.65rem;
+            color: #9ca3af;
+        }
+
+        /* заголовок */
+        .title {
+            text-align: center;
+            margin-bottom: 1.8rem;
+        }
+        .title h1 {
+            font-size: 2.3rem;
+            background: linear-gradient(135deg, #facc15, #ff8c42, #facc15);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .title p {
+            color: #adb7c9;
+            font-size: 0.85rem;
+        }
+
+        /* панель категорий */
+        .category-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        .cat-btn {
+            background: #1e293b;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #e2e8f0;
+        }
+        .cat-green {
+            background: #2e7d64;
+            box-shadow: 0 0 6px #2e7d64;
+        }
+        .cat-black {
+            background: #2d2d3f;
+            border: 1px solid #facc15;
+            color: #facc15;
+        }
+        .cat-blue {
+            background: #1e4a76;
+            box-shadow: 0 0 6px #1e4a76;
+        }
+        .cat-btn.active {
+            transform: scale(0.96);
+            filter: brightness(1.1);
+            border: 1px solid white;
+        }
+
+        /* карточка с 3D flip */
+        .flip-card {
+            background: transparent;
+            width: 100%;
+            min-height: 320px;
+            perspective: 1200px;
+            margin: 1rem 0 1.5rem;
+            cursor: pointer;
+        }
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+            border-radius: 2rem;
+        }
+        .flipped {
+            transform: rotateY(180deg);
+        }
+        .front, .back {
+            position: relative;
+            width: 100%;
+            min-height: 320px;
+            backface-visibility: hidden;
+            border-radius: 2rem;
+            padding: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #0f172ad9;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(250,204,21,0.4);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.3);
+        }
+        .front {
+            background: linear-gradient(145deg, #0a0f1a, #111827);
+            color: white;
+        }
+        .back {
+            background: linear-gradient(145deg, #1a2a3a, #0f172a);
+            transform: rotateY(180deg);
+            color: #facc15;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .question-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            background: #00000066;
+            padding: 0.2rem 1rem;
+            border-radius: 60px;
+            display: inline-block;
+        }
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        .answer-text {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            color: #ffe0a3;
+        }
+        .author {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            margin-top: 1rem;
+        }
+        .flip-hint {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            color: #6c7a91;
+        }
+
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+        .next-btn, .flip-btn {
+            background: #facc15;
+            color: #0a0f1a;
+            padding: 0.7rem 2rem;
+            border-radius: 60px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.1s;
+        }
+        .flip-btn {
+            background: #2d3748;
+            color: white;
+        }
+        .next-btn:active, .flip-btn:active {
+            transform: scale(0.97);
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #5a6f8f;
+        }
+
+        @media (max-width: 700px) {
+            .game-container { padding: 1rem; }
+            .question-text { font-size: 1.1rem; }
+            .answer-text { font-size: 1rem; }
+            .front, .back { padding: 1rem; min-height: 280px; }
+            .host-icon { font-size: 1.4rem; }
+            .host { padding: 0.3rem 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <div class="hosts">
+        <div class="host"><span class="host-icon">🤪</span><div class="host-info"><h4>Илья Шастун</h4><p>абсурд</p></div></div>
+        <div class="host"><span class="host-icon">😎</span><div class="host-info"><h4>Сергей Матвиенко</h4><p>острота</p></div></div>
+        <div class="host"><span class="host-icon">🎙️</span><div class="host-info"><h4>Дима Позов</h4><p>неожиданность</p></div></div>
+        <div class="host"><span class="host-icon">🃏</span><div class="host-info"><h4>Арсений Попов</h4><p>импровизация</p></div></div>
+    </div>
+    <div class="title">
+        <h1>ГРОМКИЙ ВОПРОС</h1>
+        <p>выбери цвет — переверни карточку — узнай ответ</p>
+    </div>
+    <div class="category-bar">
+        <button class="cat-btn cat-green" data-cat="green">🟢 ЗЕЛЁНЫЕ</button>
+        <button class="cat-btn cat-black" data-cat="black">⚫ ЧЁРНЫЕ</button>
+        <button class="cat-btn cat-blue" data-cat="blue">🔵 ГОЛУБЫЕ</button>
+    </div>
+
+    <!-- карточка flip -->
+    <div class="flip-card" id="flipCard">
+        <div class="flip-inner" id="flipInner">
+            <div class="front">
+                <div class="question-category" id="frontCat">ЗЕЛЁНЫЙ</div>
+                <div class="question-text" id="questionText">Нажми на категорию</div>
+                <div class="author" id="questionAuthor">ведущие ждут</div>
+                <div class="flip-hint">👇 кликни по карточке, чтобы открыть ответ</div>
+            </div>
+            <div class="back">
+                <div class="question-category">📜 ОТВЕТ</div>
+                <div class="answer-text" id="answerText">...</div>
+                <div class="author" id="answerAuthor"></div>
+                <div class="flip-hint">✨ переверни обратно, чтобы увидеть вопрос</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="flip-btn" id="flipBtn">🔄 ПЕРЕВЕРНУТЬ</button>
+        <button class="next-btn" id="nextBtn">➡️ СЛЕДУЮЩИЙ ВОПРОС</button>
+    </div>
+    <footer>логические, смешные и каверзные вопросы · ведущие из шоу «Импровизация»</footer>
+</div>
+
+<script>
+    // -------------------------------------------------------------
+    // БАЗА ВОПРОСОВ И ОТВЕТОВ (зелёные, чёрные, голубые)
+    // -------------------------------------------------------------
+    const questionsData = {
+        green: [
+            { question: "Что всегда увеличивается, но никогда не уменьшается?", answer: "Возраст", author: "Шастун" },
+            { question: "У человека — одно, у вороны — два, у медведя — ни одного. Что это?", answer: "Буква «О»", author: "Матвиенко" },
+            { question: "Что можно приготовить, но нельзя съесть?", answer: "Уроки", author: "Позов" },
+            { question: "Что умеет путешествовать по миру, оставаясь в углу?", answer: "Почтовая марка", author: "Попов" },
+            { question: "Что становится больше, если его поставить вверх ногами?", answer: "Цифра 6 (становится 9)", author: "Шастун" },
+            { question: "Без рук, без ног, а рисовать умеет?", answer: "Мороз (узоры на стекле)", author: "Матвиенко" },
+            { question: "Что можно взять в левую руку, но нельзя в правую?", answer: "Локоть правой руки", author: "Позов" },
+            { question: "Что завязать можно, а развязать нельзя?", answer: "Разговор", author: "Попов" }
+        ],
+        black: [
+            { question: "Что может быть хуже, чем разбитое сердце?", answer: "Разбитый телефон за день до зарплаты", author: "Попов" },
+            { question: "Что ты никогда не простишь другу?", answer: "Когда он съел твою пиццу, пока ты вышел", author: "Шастун" },
+            { question: "Зачем человеку совесть, если есть интернет?", answer: "Чтобы стыдиться своих лайков в 2015 году", author: "Матвиенко" },
+            { question: "Что общего между правдой и ложью?", answer: "Их можно проверить детектором лжи (если он не врёт)", author: "Позов" },
+            { question: "Почему люди не говорят правду в глаза?", answer: "Потому что глаза — зеркало, а зеркала иногда бьются", author: "Шастун" },
+            { question: "Чего боятся учителя больше всего?", answer: "Что однажды ученики окажутся умнее них", author: "Попов" },
+            { question: "Что ты скрываешь даже от лучшего друга?", answer: "Пароль от телефона", author: "Матвиенко" }
+        ],
+        blue: [
+            { question: "Можно ли прожить жизнь без сожалений?", answer: "Можно, если ничего не делать. Но тогда пожалеешь о бездействии.", author: "Матвиенко" },
+            { question: "Что важнее: быть любимым или любить самому?", answer: "Любить — это счастье, быть любимым — удача. Выбирай счастье.", author: "Позов" },
+            { question: "Почему время летит так быстро, когда мы счастливы?", answer: "Потому что счастье не замечает часов.", author: "Шастун" },
+            { question: "Что сильнее: логика или интуиция?", answer: "Интуиция — это логика, подсчитанная за наносекунды.", author: "Попов" },
+            { question: "Зачем мы задаём вопросы, если ответы часто нас пугают?", answer: "Потому что страх — это начало мудрости.", author: "Матвиенко" },
+            { question: "Что бы ты изменил в мире, если бы мог?", answer: "Научил бы всех слушать, а не просто слышать.", author: "Позов" },
+            { question: "Свобода — это возможность делать всё, что хочешь?", answer: "Нет, это ответственность за свой выбор.", author: "Шастун" }
+        ]
+    };
+
+    let currentCategory = "green";
+    let currentQuestionObj = null;
+    let isFlipped = false;
+
+    const flipInner = document.getElementById("flipInner");
+    const frontCat = document.getElementById("frontCat");
+    const questionTextEl = document.getElementById("questionText");
+    const questionAuthorEl = document.getElementById("questionAuthor");
+    const answerTextEl = document.getElementById("answerText");
+    const answerAuthorEl = document.getElementById("answerAuthor");
+
+    function getRandomQuestion(category) {
+        const arr = questionsData[category];
+        if (!arr || arr.length === 0) return null;
+        const randomIndex = Math.floor(Math.random() * arr.length);
+        return arr[randomIndex];
+    }
+
+    function updateCardContent() {
+        if (!currentQuestionObj) return;
+        // передняя сторона (вопрос)
+        let categoryLabel = "";
+        if (currentCategory === "green") categoryLabel = "🟢 ЗЕЛЁНЫЙ ВОПРОС";
+        else if (currentCategory === "black") categoryLabel = "⚫ ЧЁРНЫЙ ВОПРОС";
+        else categoryLabel = "🔵 ГОЛУБОЙ ВОПРОС";
+        frontCat.textContent = categoryLabel;
+        questionTextEl.textContent = currentQuestionObj.question;
+        questionAuthorEl.textContent = `— ${currentQuestionObj.author}`;
+        // задняя сторона (ответ)
+        answerTextEl.textContent = currentQuestionObj.answer;
+        answerAuthorEl.textContent = `— ответ от ${currentQuestionObj.author}`;
+    }
+
+    function loadNewQuestion(category = null) {
+        if (category !== null) {
+            currentCategory = category;
+        }
+        currentQuestionObj = getRandomQuestion(currentCategory);
+        if (!currentQuestionObj) {
+            currentQuestionObj = { question: "Вопросов пока нет, попробуй другую категорию!", answer: "Обнови страницу или выбери другой цвет", author: "Ведущие" };
+        }
+        // сбрасываем flip на переднюю сторону
+        if (isFlipped) {
+            flipInner.classList.remove("flipped");
+            isFlipped = false;
+        }
+        updateCardContent();
+    }
+
+    function flipCard() {
+        if (isFlipped) {
+            flipInner.classList.remove("flipped");
+        } else {
+            flipInner.classList.add("flipped");
+        }
+        isFlipped = !isFlipped;
+    }
+
+    // обработчики категорий (кнопки)
+    const catButtons = document.querySelectorAll(".cat-btn");
+    catButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const cat = btn.dataset.cat;
+            currentCategory = cat;
+            // активный класс
+            catButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            loadNewQuestion(currentCategory);
+        });
+    });
+
+    // кнопка переворота
+    document.getElementById("flipBtn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        flipCard();
+    });
+    // клик по самой карточке тоже переворачивает
+    document.getElementById("flipCard").addEventListener("click", (e) => {
+        // чтобы не срабатывало при клике на кнопку внутри (хотя кнопок внутри нет, но для надёжности)
+        if (e.target.closest('.flip-btn')) return;
+        flipCard();
+    });
+    // кнопка "Следующий вопрос" – выбирает РАНДОМНУЮ КАТЕГОРИЮ (зелёный, чёрный или голубой)
+    document.getElementById("nextBtn").addEventListener("click", () => {
+        const categories = ["green", "black", "blue"];
+        const randomCat = categories[Math.floor(Math.random() * categories.length)];
+        currentCategory = randomCat;
+        // обновить активную кнопку
+        catButtons.forEach(btn => {
+            if (btn.dataset.cat === randomCat) btn.classList.add("active");
+            else btn.classList.remove("active");
+        });
+        loadNewQuestion(currentCategory);
+    });
+
+    // инициализация: зелёная категория активна
+    document.querySelector(".cat-green").classList.add("active");
+    loadNewQuestion("green");
+</script>
+</body>
+</html>
